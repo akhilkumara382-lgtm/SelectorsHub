@@ -19,6 +19,8 @@ export class HomePage {
   readonly claimItHereLink: Locator;
   readonly productsMenu: Locator;
   readonly productsMenuItems: Locator;
+  readonly pricingMenu: Locator;
+  readonly pricingMenuItems: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -39,6 +41,13 @@ export class HomePage {
     this.productsMenuItems = this.productsMenu
       .locator(HomePageLocators.productsMenuContainer)
       .locator(HomePageLocators.productsMenuItems);
+    this.pricingMenu = page
+      .locator(HomePageLocators.productsMenuCandidates)
+      .filter({ hasText: HomePageLocators.pricingMenuText })
+      .first();
+    this.pricingMenuItems = this.pricingMenu
+      .locator(HomePageLocators.productsMenuContainer)
+      .locator(HomePageLocators.productsMenuItems);
   }
 
   async goto(): Promise<void> {
@@ -50,18 +59,32 @@ export class HomePage {
    * dropdown did not open on hover and clicking will not navigate away.
    */
   async openProductsMenu(): Promise<void> {
-    await this.productsMenu.scrollIntoViewIfNeeded();
-    await this.productsMenu.hover();
-    const openedOnHover = await this.productsMenuItems
+    await this.openDropdown(this.productsMenu, this.productsMenuItems);
+  }
+
+  /** Opens the Pricing dropdown (same hover/click strategy as Products). */
+  async openPricingMenu(): Promise<void> {
+    await this.openDropdown(this.pricingMenu, this.pricingMenuItems);
+  }
+
+  /** Visible entry of the opened Pricing dropdown whose text matches `text`. */
+  pricingMenuItem(text: RegExp): Locator {
+    return this.pricingMenuItems.filter({ hasText: text }).first();
+  }
+
+  private async openDropdown(trigger: Locator, items: Locator): Promise<void> {
+    await trigger.scrollIntoViewIfNeeded();
+    await trigger.hover();
+    const openedOnHover = await items
       .first()
       .waitFor({ state: 'visible', timeout: 5_000 })
       .then(() => true)
       .catch(() => false);
     if (openedOnHover) return;
 
-    const href = (await this.productsMenu.getAttribute('href'))?.trim() ?? '';
+    const href = (await trigger.getAttribute('href'))?.trim() ?? '';
     if (href === '' || href.startsWith('#') || href.startsWith('javascript')) {
-      await this.productsMenu.click();
+      await trigger.click();
     }
   }
 

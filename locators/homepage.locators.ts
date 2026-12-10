@@ -40,6 +40,12 @@ export const HomePageLocators = {
   productsMenuMinItems: 15,
   productsMenuMaxItems: 30,
 
+  /** "Pricing" top-level navigation entry (same nav structure as Products). */
+  pricingMenuText: /^\s*Pricing\s*$/i,
+  /** Entries of the Pricing dropdown covered by TC06. */
+  pricingMenuOffersText: /^\s*Offers?\s*$/i,
+  pricingMenuPkgPlanText: /PKG\s*Plans?/i,
+
   /** Text that indicates the destination page is an error page. */
   errorPageText:
     /page not found|404 not found|error 404|this page (?:can.t|cannot) be (?:reached|found)|internal server error|bad gateway|service unavailable/i,
