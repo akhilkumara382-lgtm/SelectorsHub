@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "generatedBy": "mySDET",
+  "project": {
+    "name": "SelectorsHub Test Automation",
+    "automationProjectType": null
+  },
+  "suts": [],
+  "modules": [],
+  "folders": [
+    "config",
+    "config/environments",
+    "data",
+    "docs",
+    "docs/defects",
+    "docs/requirements",
+    "docs/test-cases",
+    "locators",
+    "pages",
+    "reports",
+    "screenshots",
+    "tests",
+    "tests/homepage",
+    "tests/practice-page",
+    "ui",
+    "ui/backend",
+    "ui/frontend",
+    "utils"
+  ]
+}
