@@ -41,13 +41,21 @@ export class HomePage {
     this.productsMenuItems = this.productsMenu
       .locator(HomePageLocators.productsMenuContainer)
       .locator(HomePageLocators.productsMenuItems);
+    // Prefer a link/button trigger; fall back to a non-link title (span/div/li) whose
+    // whole text is "Pricing" — the nav may render a dropdown without a URL that way.
     this.pricingMenu = page
       .locator(HomePageLocators.productsMenuCandidates)
       .filter({ hasText: HomePageLocators.pricingMenuText })
+      .or(
+        page
+          .locator(HomePageLocators.navTextTriggerCandidates)
+          .filter({ hasText: HomePageLocators.pricingMenuText }),
+      )
       .first();
     this.pricingMenuItems = this.pricingMenu
       .locator(HomePageLocators.productsMenuContainer)
-      .locator(HomePageLocators.productsMenuItems);
+      .locator(HomePageLocators.navDropdownLinks)
+      .filter({ hasNotText: HomePageLocators.pricingMenuText });
   }
 
   async goto(): Promise<void> {
@@ -82,9 +90,27 @@ export class HomePage {
       .catch(() => false);
     if (openedOnHover) return;
 
-    const href = (await trigger.getAttribute('href'))?.trim() ?? '';
+    // The trigger may be a span/div inside a link, so check the closest anchor's href.
+    const href = (
+      (await trigger.evaluate((el) => el.closest('a')?.getAttribute('href') ?? '')) ?? ''
+    ).trim();
     if (href === '' || href.startsWith('#') || href.startsWith('javascript')) {
       await trigger.click();
+      const openedOnClick = await items
+        .first()
+        .waitFor({ state: 'visible', timeout: 5_000 })
+        .then(() => true)
+        .catch(() => false);
+      if (openedOnClick) return;
+    }
+
+    // Some navs open the dropdown via a separate expand/toggle button next to the title.
+    const toggle = trigger
+      .locator(HomePageLocators.productsMenuContainer)
+      .locator(HomePageLocators.navDropdownToggle)
+      .first();
+    if (await toggle.count()) {
+      await toggle.click();
     }
   }
 
