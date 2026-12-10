@@ -42,6 +42,16 @@ export const HomePageLocators = {
 
   /** "Pricing" top-level navigation entry (same nav structure as Products). */
   pricingMenuText: /^\s*Pricing\s*$/i,
+  /**
+   * Fallback for nav triggers that are not links/buttons (e.g. a dropdown title rendered
+   * as <span>/<div> when the top-level entry has no URL). Combined with the exact-text
+   * filter, only the element whose whole text is the label matches.
+   */
+  navTextTriggerCandidates: 'li:visible, span:visible, div:visible',
+  /** Visible links inside the opened dropdown of a nav entry (any markup, not only ul > a). */
+  navDropdownLinks: 'a:visible',
+  /** Toggle control of a dropdown (e.g. an expand button next to a non-link title). */
+  navDropdownToggle: '[aria-haspopup="true"]:visible, button[aria-expanded]:visible',
   /** Entries of the Pricing dropdown covered by TC06. */
   pricingMenuOffersText: /^\s*Offers?\s*$/i,
   pricingMenuPkgPlanText: /PKG\s*Plans?/i,
