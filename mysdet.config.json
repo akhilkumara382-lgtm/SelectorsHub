@@ -21,6 +21,7 @@
     "screenshots",
     "tests",
     "tests/homepage",
+    "tests/navigation",
     "tests/practice-page",
     "ui",
     "ui/backend",

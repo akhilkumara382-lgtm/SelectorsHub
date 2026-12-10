@@ -17,6 +17,8 @@ export class HomePage {
   readonly countdownTimer: Locator;
   readonly countdownEndsIn: Locator;
   readonly claimItHereLink: Locator;
+  readonly productsMenu: Locator;
+  readonly productsMenuItems: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -30,10 +32,43 @@ export class HomePage {
       .locator(HomePageLocators.claimItHereCandidates)
       .filter({ hasText: HomePageLocators.claimItHereText })
       .first();
+    this.productsMenu = page
+      .locator(HomePageLocators.productsMenuCandidates)
+      .filter({ hasText: HomePageLocators.productsMenuText })
+      .first();
+    this.productsMenuItems = this.productsMenu
+      .locator(HomePageLocators.productsMenuContainer)
+      .locator(HomePageLocators.productsMenuItems);
   }
 
   async goto(): Promise<void> {
     await this.page.goto('/', { waitUntil: 'domcontentloaded' });
+  }
+
+  /**
+   * Opens the Products dropdown: hovers the trigger, and clicks it only when the
+   * dropdown did not open on hover and clicking will not navigate away.
+   */
+  async openProductsMenu(): Promise<void> {
+    await this.productsMenu.scrollIntoViewIfNeeded();
+    await this.productsMenu.hover();
+    const openedOnHover = await this.productsMenuItems
+      .first()
+      .waitFor({ state: 'visible', timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (openedOnHover) return;
+
+    const href = (await this.productsMenu.getAttribute('href'))?.trim() ?? '';
+    if (href === '' || href.startsWith('#') || href.startsWith('javascript')) {
+      await this.productsMenu.click();
+    }
+  }
+
+  /** Returns the (trimmed, non-empty) texts of the visible Products dropdown entries. */
+  async readProductsMenuItems(): Promise<string[]> {
+    const texts = await this.productsMenuItems.allInnerTexts();
+    return texts.map((t) => t.replace(/\s+/g, ' ').trim()).filter((t) => t.length > 0);
   }
 
   /**
