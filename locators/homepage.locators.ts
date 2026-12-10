@@ -26,6 +26,20 @@ export const HomePageLocators = {
   claimItHereText: /Claim\s+It\s+Here/i,
   claimItHereCandidates: 'a:visible, button:visible, [role="button"]:visible',
 
+  /** "Products" top-level navigation entry (link, button or menu item). */
+  productsMenuText: /^\s*Products\s*$/i,
+  productsMenuCandidates:
+    'a:visible, button:visible, [role="menuitem"]:visible, [role="button"]:visible',
+  /** Menu container owning the Products trigger (WordPress/Elementor nav: li > a + ul.sub-menu). */
+  productsMenuContainer: 'xpath=ancestor::li[1]',
+  /** Visible tool entries inside the opened Products dropdown. */
+  productsMenuItems: 'ul a:visible',
+  /** Tools that must be listed in the Products dropdown. */
+  productsMenuExpectedTools: [/SelectorsHub/i, /TestCase\s*Studio/i],
+  /** "About 20 tools" — tolerated range for the number of dropdown entries. */
+  productsMenuMinItems: 15,
+  productsMenuMaxItems: 30,
+
   /** Text that indicates the destination page is an error page. */
   errorPageText:
     /page not found|404 not found|error 404|this page (?:can.t|cannot) be (?:reached|found)|internal server error|bad gateway|service unavailable/i,
